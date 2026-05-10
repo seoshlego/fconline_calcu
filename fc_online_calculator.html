@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>네이의 게임생활 | FC온라인 최적화 분석기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+<style>
+  :root {
+    --color-primary: #1a5cff;
+    --color-primary-hover: #0043e6;
+    --color-bg-app: #f1f5f9;
+    --color-bg-card: #ffffff;
+    --color-bg-sub: #f8fafc;
+    --color-border: #e2e8f0;
+    --color-text-main: #0f172a;
+    --color-text-muted: #64748b;
+    --color-text-hint: #94a3b8;
+    --color-green: #16a34a;
+    --color-green-bg: #dcfce7;
+    --color-red: #dc2626;
+    --color-red-bg: #fee2e2;
+    --color-amber: #d97706;
+    --color-amber-bg: #fef3c7;
+    --color-blue: #2563eb;
+    --radius-lg: 16px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
+  body { background-color: var(--color-bg-app); color: var(--color-text-main); line-height: 1.5; }
+  .wrap { max-width: 950px; margin: 0 auto; padding: 1.5rem 1rem; }
+  
+  /* 블로그 홍보 상단바 */
+  .blog-header { background: #03c75a; color: white; padding: 12px 20px; border-radius: var(--radius-md); margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; text-decoration: none; transition: transform 0.2s; }
+  .blog-header:hover { transform: translateY(-2px); }
+  .blog-header .info { display: flex; align-items: center; gap: 10px; }
+  .blog-header .name { font-weight: 800; font-size: 16px; }
+  .blog-header .go-link { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+
+  .tabs { display: flex; gap: 6px; background: var(--color-border); padding: 6px; border-radius: var(--radius-md); margin-bottom: 1.5rem; }
+  .tab { flex: 1; padding: 10px; font-size: 14px; font-weight: 600; border: none; border-radius: var(--radius-sm); cursor: pointer; background: transparent; color: var(--color-text-muted); transition: all 0.2s; text-align: center; }
+  .tab.active { background: var(--color-bg-card); color: var(--color-primary); box-shadow: var(--shadow-sm); }
+
+  .section { background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.5rem; box-shadow: var(--shadow-sm); }
+  .section-title { font-size: 14px; font-weight: 700; color: var(--color-text-muted); margin-bottom: 1.25rem; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ''; display: inline-block; width: 4px; height: 14px; background: var(--color-primary); border-radius: 2px; }
+
+  .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label { font-size: 13px; font-weight: 600; color: var(--color-text-muted); }
+  .input-wrapper { position: relative; display: flex; align-items: center; }
+  .input-wrapper input, .input-group select { width: 100%; padding: 10px 14px; font-size: 16px; font-weight: 600; background: var(--color-bg-sub); border: 1px solid var(--color-border); border-radius: var(--radius-md); outline: none; }
+  .input-wrapper .unit-suffix { position: absolute; right: 14px; font-size: 14px; font-weight: 600; color: var(--color-text-hint); }
+  
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .metric { background: var(--color-bg-sub); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.25rem; }
+  .metric-label { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 6px; }
+  .metric-value { font-size: 18px; font-weight: 700; word-break: keep-all; }
+  .metric-value.green { color: var(--color-green); }
+  .metric-value.red { color: var(--color-red); }
+  .metric-value.blue { color: var(--color-blue); }
+
+  .ai-summary-box { background: #f0f9ff; border: 1px solid #bae6fd; padding: 15px; border-radius: var(--radius-md); margin-bottom: 20px; border-left: 5px solid #0ea5e9; }
+  .ai-summary-text { font-size: 15px; font-weight: 700; color: #0369a1; }
+
+  .fee-box { background: var(--color-bg-sub); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+  .toggle-btn { position: relative; width: 40px; height: 22px; border-radius: 11px; border: none; cursor: pointer; transition: 0.3s; }
+  .toggle-btn.on { background: var(--color-primary); }
+  .toggle-btn.off { background: #cbd5e1; }
+  .toggle-btn::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: 0.3s; }
+  .toggle-btn.on::after { transform: translateX(18px); }
+
+  .coupon-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .coupon-btn { padding: 6px 12px; font-size: 12px; font-weight: 600; border: 1px solid var(--color-border); border-radius: var(--radius-sm); cursor: pointer; background: white; }
+  .coupon-btn.sel { background: var(--color-text-main); color: white; }
+
+  .chart-wrap { width: 100%; height: 220px; }
+  .prob-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .prob-table th, .prob-table td { padding: 12px; border-bottom: 1px solid var(--color-border); text-align: left; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <a href="https://blog.naver.com/seoshlego" target="_blank" class="blog-header">
+    <div class="info">
+      <span class="name">네이의 게임생활 (seoshlego)</span>
+      <span style="opacity: 0.8; font-size: 13px;">| 게임 정보 및 꿀팁 블로그</span>
+    </div>
+    <span class="go-link">블로그 방문하기 ➔</span>
+  </a>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('calc')">강화 기댓값 분석</button>
+    <button class="tab" onclick="switchTab('sim')">만회 시뮬레이션</button>
+    <button class="tab" onclick="switchTab('table')">공식 강화 확률표</button>
+  </div>
+
+  <div id="tab-calc">
+    <div class="section">
+      <div class="section-title">기본 강화 설정</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label>현재 강화</label>
+          <select id="fromGrade" onchange="resetAndCalc()">
+            <option value="1">+1강</option><option value="2">+2강</option><option value="3">+3강</option>
+            <option value="4">+4강</option><option value="5" selected>+5강</option><option value="6">+6강</option>
+            <option value="7">+7강</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>목표 강화</label>
+          <select id="toGrade" onchange="resetAndCalc()">
+            <option value="2">+2강</option><option value="3">+3강</option><option value="4">+4강</option>
+            <option value="5">+5강</option><option value="6" selected>+6강</option><option value="7">+7강</option>
+            <option value="8">+8강</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">카드 시세 (단위: 억 BP)</div>
+      <div class="input-grid">
+        <div class="input-group">
+          <label id="buyLabel">+5강 구매가</label>
+          <div class="input-wrapper"><input type="text" id="buyPrice" value="500" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div>
+        </div>
+        <div class="input-group" id="singleMatGroup">
+          <label id="matLabel">재료비</label>
+          <div class="input-wrapper"><input type="text" id="matCost" value="50" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div>
+        </div>
+        <div class="input-group">
+          <label id="sellLabel">+6강 시세</label>
+          <div class="input-wrapper"><input type="text" id="sellPrice" value="3,000" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div>
+        </div>
+      </div>
+      <div id="multiMatArea" style="display:none; margin-top:1.5rem; border-top:1px dashed #eee; padding-top:1.5rem;">
+        <div class="section-title">구간별 재료비</div>
+        <div class="input-grid" id="multiMatGrid"></div>
+      </div>
+      <div id="recoveryArea" style="display:none; margin-top:1.5rem; border-top:1px dashed #eee; padding-top:1.5rem;">
+        <div class="section-title">하락 카드 판매 시세</div>
+        <div class="input-grid" id="recoveryGrid"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">수수료 할인 설정</div>
+      <div class="fee-box" id="calcFeeBox"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">분석 결과</div>
+      <div id="metrics" class="metric-grid"></div>
+      <div class="chart-wrap"><canvas id="costChart"></canvas></div>
+    </div>
+  </div>
+
+  <div id="tab-sim" style="display:none">
+    <div class="section">
+      <div class="section-title">네이의 실시간 전략 분석</div>
+      <div class="ai-summary-box">
+        <span class="ai-summary-text" id="ai-decision-text">데이터 분석 중...</span>
+      </div>
+      <div id="sim-metrics" class="metric-grid"></div>
+      <div class="chart-wrap" style="height:250px"><canvas id="simChart"></canvas></div>
+    </div>
+  </div>
+
+  <div id="tab-table" style="display:none">
+    <div class="section">
+      <div class="section-title">공식 강화 확률 정보</div>
+      <table class="prob-table">
+        <thead><tr><th>구간</th><th>성공률</th><th>실패 복구</th></tr></thead>
+        <tbody>
+          <tr><td>1→2강</td><td>100%</td><td>없음</td></tr>
+          <tr><td>2→3강</td><td>81%</td><td>1강</td></tr>
+          <tr><td>3→4강</td><td>64%</td><td>1~2강</td></tr>
+          <tr><td>4→5강</td><td>50%</td><td>1~3강</td></tr>
+          <tr><td>5→6강</td><td>26%</td><td>2~4강</td></tr>
+          <tr><td>6→7강</td><td>15%</td><td>3~5강</td></tr>
+          <tr><td>7→8강</td><td>7%</td><td>4~6강</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// 제작: 네이의 게임생활 (https://blog.naver.com/seoshlego)
+
+// 억 단위를 조, 경으로 변환하는 핵심 로직 (네이의 커스텀 포맷팅)
+function formatBP(bp) {
+  if (bp === 0) return "0억";
+  let abs = Math.abs(bp);
+  let sign = bp < 0 ? "-" : "";
+  
+  let gyeong = Math.floor(abs / 10000000000000000);
+  let jo = Math.floor((abs % 10000000000000000) / 1000000000000);
+  let uk = Math.floor((abs % 1000000000000) / 100000000);
+  
+  let res = [];
+  if (gyeong > 0) res.push(gyeong.toLocaleString() + "경");
+  if (jo > 0) res.push(jo.toLocaleString() + "조");
+  if (uk > 0 || res.length === 0) res.push(uk.toLocaleString() + "억");
+  
+  return sign + res.join(' ') + " BP";
+}
+
+const PROB_SUCCESS = [0, 1.0, 0.81, 0.64, 0.50, 0.26, 0.15, 0.07, 0.05];
+const RECOVERY_MAP = {
+  1:{1:1}, 2:{1:1}, 3:{2:0.65, 1:0.35}, 4:{3:0.55, 2:0.3, 1:0.15}, 
+  5:{4:0.4, 3:0.35, 2:0.25}, 6:{5:0.3, 4:0.4, 3:0.3}, 7:{6:0.2, 5:0.4, 4:0.4}
+};
+
+const USER_SETTING = { pc:false, top:false, coupon:0 };
+let mainChart = null;
+let optimalE = {}; 
+
+function formatAndCalc(el) {
+  let val = el.value.replace(/[^0-9.]/g, '');
+  if(val.includes('.')) {
+    let p = val.split('.');
+    val = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + p[1];
+  } else {
+    val = val.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  el.value = val;
+  runAnalysis();
+}
+
+function parseUk(str) {
+  return parseFloat(str.replace(/,/g, '')) * 100000000 || 0;
+}
+
+function getFeeRate() {
+  let rate = 0.40;
+  if(USER_SETTING.pc) rate *= 0.7;
+  if(USER_SETTING.top) rate *= 0.8;
+  if(USER_SETTING.coupon > 0) rate *= (1 - USER_SETTING.coupon/100);
+  return rate;
+}
+
+function runAnalysis() {
+  const from = parseInt(document.getElementById('fromGrade').value);
+  const to = parseInt(document.getElementById('toGrade').value);
+  const buyBP = parseUk(document.getElementById('buyPrice').value);
+  const sellBP = parseUk(document.getElementById('sellPrice').value);
+  const feeRate = getFeeRate();
+
+  let prices = { [from]: buyBP, [to]: sellBP };
+  document.querySelectorAll('[id^="rec_p_"]').forEach(i => {
+    prices[i.id.replace('rec_p_', '')] = parseUk(i.value);
+  });
+
+  let mats = {};
+  if(to - from > 1) {
+    for(let g=from; g<to; g++) {
+      mats[g] = parseUk(document.getElementById('m_cost_'+g)?.value || "0");
+    }
+  } else {
+    mats[from] = parseUk(document.getElementById('matCost').value);
+  }
+
+  let E = {}; E[to] = 0;
+  for(let g=from; g<to; g++) E[g] = 0;
+  for(let i=0; i<1000; i++) {
+    for(let g=from; g<to; g++) {
+      let failCost = 0;
+      let recs = RECOVERY_MAP[g];
+      for(let rG in recs) {
+        let p_rg = prices[rG] || 0;
+        let p_from = prices[from] || 0;
+        if(parseInt(rG) >= from) {
+          failCost += recs[rG] * Math.min(E[rG], E[from] + p_from - p_rg*(1-feeRate));
+        } else {
+          failCost += recs[rG] * (E[from] + p_from - p_rg*(1-feeRate));
+        }
+      }
+      E[g] = mats[g] + PROB_SUCCESS[g]*E[g+1] + (1-PROB_SUCCESS[g])*failCost;
+    }
+  }
+  optimalE = E;
+
+  const totalInv = buyBP + E[from];
+  const netSell = sellBP * (1-feeRate);
+  const profit = netSell - totalInv;
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">최종 수령액</div><div class="metric-value blue">${formatBP(netSell)}</div></div>
+    <div class="metric"><div class="metric-label">평균 추가 비용</div><div class="metric-value">${formatBP(E[from])}</div></div>
+    <div class="metric"><div class="metric-label">최종 순이익 기댓값</div><div class="metric-value ${profit>0?'green':'red'}">${formatBP(profit)}</div></div>
+  `;
+
+  drawChart(E[from]);
+}
+
+function runSimulation() {
+  const from = parseInt(document.getElementById('fromGrade').value);
+  const to = parseInt(document.getElementById('toGrade').value);
+  const feeRate = getFeeRate();
+  const p_from = parseUk(document.getElementById('buyPrice').value);
+  
+  let prices = {};
+  document.querySelectorAll('[id^="rec_p_"]').forEach(i => prices[i.id.replace('rec_p_', '')] = parseUk(i.value));
+
+  let mats = {};
+  if(to - from > 1) {
+    for(let g=from; g<to; g++) mats[g] = parseUk(document.getElementById('m_cost_'+g)?.value || "0");
+  } else {
+    mats[from] = parseUk(document.getElementById('matCost').value);
+  }
+
+  let results = [];
+  let sellDirectlyCount = 0; 
+
+  for(let i=0; i<10000; i++) {
+    let current = from, cost = 0;
+    while(current < to) {
+      cost += mats[current];
+      if(Math.random() < PROB_SUCCESS[current]) {
+        current++;
+      } else {
+        let recs = RECOVERY_MAP[current];
+        let r = Math.random(), acc = 0, nextG = 1;
+        for(let g in recs) { acc += recs[g]; if(r <= acc) { nextG = parseInt(g); break; } }
+        
+        let p_rg = prices[nextG] || 0;
+        if(nextG >= from) {
+          let keep = optimalE[nextG];
+          let sell = (optimalE[from] || 0) + p_from - p_rg*(1-feeRate);
+          if(sell < keep) { cost += (p_from - p_rg*(1-feeRate)); current = from; sellDirectlyCount++; }
+          else { current = nextG; }
+        } else {
+          cost += (p_from - p_rg*(1-feeRate)); current = from;
+        }
+      }
+    }
+    results.push(cost);
+  }
+
+  results.sort((a,b)=>a-b);
+  const avg = results.reduce((a,b)=>a+b,0)/10000;
+  
+  const decisionText = document.getElementById('ai-decision-text');
+  if(sellDirectlyCount > 5000) {
+    decisionText.innerText = `💡 분석 결과: 현재 시세에서는 실패 시 카드를 "이적시장에 처분 후 재구매"하는 것이 기댓값상 이득입니다.`;
+  } else {
+    decisionText.innerText = `💡 분석 결과: 현재 시세에서는 실패 시 카드를 "그대로 재강화"하는 것이 비용을 더 아낄 수 있습니다.`;
+  }
+
+  document.getElementById('sim-metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">시뮬 평균 비용</div><div class="metric-value blue">${formatBP(avg)}</div></div>
+    <div class="metric"><div class="metric-label">상위 10% (운 좋음)</div><div class="metric-value green">${formatBP(results[1000])}</div></div>
+    <div class="metric"><div class="metric-label">하위 10% (운 나쁨)</div><div class="metric-value red">${formatBP(results[9000])}</div></div>
+  `;
+}
+
+function resetAndCalc() {
+  const from = parseInt(document.getElementById('fromGrade').value);
+  const to = parseInt(document.getElementById('toGrade').value);
+  document.getElementById('buyLabel').innerText = `+${from}강 구매가`;
+  document.getElementById('sellLabel').innerText = `+${to}강 시세`;
+
+  if(to - from > 1) {
+    document.getElementById('singleMatGroup').style.display = 'none';
+    document.getElementById('multiMatArea').style.display = 'block';
+    let h = '';
+    for(let g=from; g<to; g++) {
+      h += `<div class="input-group"><label>+${g}→${g+1} 재료비</label><div class="input-wrapper"><input type="text" id="m_cost_${g}" value="100" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div></div>`;
+    }
+    document.getElementById('multiMatGrid').innerHTML = h;
+  } else {
+    document.getElementById('singleMatGroup').style.display = 'block';
+    document.getElementById('multiMatArea').style.display = 'none';
+  }
+
+  let recGrades = new Set();
+  for(let g=from; g<to; g++) Object.keys(RECOVERY_MAP[g]).forEach(v => { if(v != to) recGrades.add(v); });
+  if(recGrades.size > 0) {
+    document.getElementById('recoveryArea').style.display = 'block';
+    let rh = '';
+    Array.from(recGrades).sort().forEach(g => {
+      rh += `<div class="input-group"><label>+${g}강 하락시 시세</label><div class="input-wrapper"><input type="text" id="rec_p_${g}" value="${g*100}" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div></div>`;
+    });
+    document.getElementById('recoveryGrid').innerHTML = rh;
+  }
+
+  renderFee();
+  runAnalysis();
+}
+
+function renderFee() {
+  document.getElementById('calcFeeBox').innerHTML = `
+    <div class="toggle-row"><span>PC방 할인 (30%)</span><button class="toggle-btn ${USER_SETTING.pc?'on':'off'}" onclick="USER_SETTING.pc=!USER_SETTING.pc;renderFee();runAnalysis();"></button></div>
+    <div class="toggle-row"><span>TOP 클래스 (20%)</span><button class="toggle-btn ${USER_SETTING.top?'on':'off'}" onclick="USER_SETTING.top=!USER_SETTING.top;renderFee();runAnalysis();"></button></div>
+    <div class="coupon-grid">
+      ${[0,15,20,30,40,50].map(v => `<button class="coupon-btn ${USER_SETTING.coupon==v?'sel':''}" onclick="USER_SETTING.coupon=${v};renderFee();runAnalysis();">${v==0?'쿠폰없음':v+'% 쿠폰'}</button>`).join('')}
+    </div>
+  `;
+}
+
+function switchTab(t) {
+  const ids = ['calc','sim','table'];
+  ids.forEach(id => {
+    document.getElementById('tab-'+id).style.display = id === t ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('active', ids[i] === t));
+  if(t === 'sim') runSimulation();
+}
+
+function drawChart(avg) {
+  if(mainChart) mainChart.destroy();
+  const ctx = document.getElementById('costChart').getContext('2d');
+  mainChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['1회','2회','3회','4회','5회','6회','7회','8회','9회','10회'],
+      datasets: [{ label: '강화 시도별 누적 기댓값', data: Array(10).fill(0).map((_,i)=>avg*(i+1)/5), borderColor: '#1a5cff', tension: 0.3 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+}
+
+resetAndCalc();
+</script>
+</body>
+</html>
