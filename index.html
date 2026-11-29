@@ -33,8 +33,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
   body { background-color: var(--color-bg-app); color: var(--color-text-main); line-height: 1.5; }
   .wrap { max-width: 950px; margin: 0 auto; padding: 1.5rem 1rem; }
-  
-  /* 블로그 홍보 상단바 */
+
   .blog-header { background: #03c75a; color: white; padding: 12px 20px; border-radius: var(--radius-md); margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; text-decoration: none; transition: transform 0.2s; }
   .blog-header:hover { transform: translateY(-2px); }
   .blog-header .info { display: flex; align-items: center; gap: 10px; }
@@ -55,7 +54,7 @@
   .input-wrapper { position: relative; display: flex; align-items: center; }
   .input-wrapper input, .input-group select { width: 100%; padding: 10px 14px; font-size: 16px; font-weight: 600; background: var(--color-bg-sub); border: 1px solid var(--color-border); border-radius: var(--radius-md); outline: none; }
   .input-wrapper .unit-suffix { position: absolute; right: 14px; font-size: 14px; font-weight: 600; color: var(--color-text-hint); }
-  
+
   .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
   .metric { background: var(--color-bg-sub); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1.25rem; }
   .metric-label { font-size: 12px; font-weight: 600; color: var(--color-text-muted); margin-bottom: 6px; }
@@ -129,15 +128,15 @@
       <div class="input-grid">
         <div class="input-group">
           <label id="buyLabel">+5강 구매가</label>
-          <div class="input-wrapper"><input type="text" id="buyPrice" value="500" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
+          <div class="input-wrapper"><input type="text" id="buyPrice" value="5,000,000" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
         </div>
         <div class="input-group" id="singleMatGroup">
           <label id="matLabel">재료비</label>
-          <div class="input-wrapper"><input type="text" id="matCost" value="50" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
+          <div class="input-wrapper"><input type="text" id="matCost" value="500,000" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
         </div>
         <div class="input-group">
           <label id="sellLabel">+6강 시세</label>
-          <div class="input-wrapper"><input type="text" id="sellPrice" value="3,000" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
+          <div class="input-wrapper"><input type="text" id="sellPrice" value="30,000,000" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
         </div>
       </div>
       <div id="multiMatArea" style="display:none; margin-top:1.5rem; border-top:1px dashed #eee; padding-top:1.5rem;">
@@ -181,11 +180,11 @@
         <tbody>
           <tr><td>1→2강</td><td>100%</td><td>없음</td></tr>
           <tr><td>2→3강</td><td>81%</td><td>1강</td></tr>
-          <tr><td>3→4강</td><td>64%</td><td>1~2강</td></tr>
-          <tr><td>4→5강</td><td>50%</td><td>1~3강</td></tr>
-          <tr><td>5→6강</td><td>26%</td><td>2~4강</td></tr>
-          <tr><td>6→7강</td><td>15%</td><td>3~5강</td></tr>
-          <tr><td>7→8강</td><td>7%</td><td>4~6강</td></tr>
+          <tr><td>3→4강</td><td>64%</td><td>1강 65% / 2강 35%</td></tr>
+          <tr><td>4→5강</td><td>50%</td><td>1강 55% / 2강 45%</td></tr>
+          <tr><td>5→6강</td><td>26%</td><td>1강 35% / 2강 40% / 3강 25%</td></tr>
+          <tr><td>6→7강</td><td>15%</td><td>1강 10% / 2강 32% / 3강 36% / 4강 22%</td></tr>
+          <tr><td>7→8강</td><td>7%</td><td>1강 5% / 2강 20% / 3강 30% / 4강 30% / 5강 15%</td></tr>
         </tbody>
       </table>
     </div>
@@ -196,23 +195,14 @@
 <script>
 // 제작: 네이의 게임생활 (https://blog.naver.com/seoshlego)
 
-// 억 단위를 조, 경으로 변환하는 핵심 로직 (네이의 커스텀 포맷팅)
+// 단위: 만 BP (1만 = 10,000 BP)
 function formatBP(bp) {
-  if (bp === 0) return "0억";
-  let abs = Math.abs(bp);
-  let sign = bp < 0 ? "-" : "";
-  
-  let gyeong = Math.floor(abs / 10000000000000000);
-  let jo = Math.floor((abs % 10000000000000000) / 1000000000000);
-  let uk = Math.floor((abs % 1000000000000) / 100000000);
-  
-  let res = [];
-  if (gyeong > 0) res.push(gyeong.toLocaleString() + "경");
-  if (jo > 0) res.push(jo.toLocaleString() + "조");
-  if (uk > 0 || res.length === 0) res.push(uk.toLocaleString() + "억");
-  
-  return sign + res.join(' ') + " BP";
+  if (bp === 0) return "0만";
+  const man = bp / 10000;
+  return man.toLocaleString() + "만 BP";
 }
+
+const PROB_SUCCESS = [0, 1.0, 0.81, 0.64, 0.50, 0.26, 0.15, 0.07, 0.05];
 
 const RECOVERY_MAP = {
   1:{1:1},
@@ -226,7 +216,7 @@ const RECOVERY_MAP = {
 
 const USER_SETTING = { pc:false, top:false, coupon:0 };
 let mainChart = null;
-let optimalE = {}; 
+let optimalE = {};
 
 function formatAndCalc(el) {
   let val = el.value.replace(/[^0-9.]/g, '');
@@ -240,8 +230,8 @@ function formatAndCalc(el) {
   runAnalysis();
 }
 
-function parseUk(str) {
-  return parseFloat(str.replace(/,/g, '')) * 100000000 || 0;
+function parseMan(str) {
+  return parseFloat(str.replace(/,/g, '')) * 10000 || 0;
 }
 
 function getFeeRate() {
@@ -255,22 +245,22 @@ function getFeeRate() {
 function runAnalysis() {
   const from = parseInt(document.getElementById('fromGrade').value);
   const to = parseInt(document.getElementById('toGrade').value);
-  const buyBP = parseUk(document.getElementById('buyPrice').value);
-  const sellBP = parseUk(document.getElementById('sellPrice').value);
+  const buyBP = parseMan(document.getElementById('buyPrice').value);
+  const sellBP = parseMan(document.getElementById('sellPrice').value);
   const feeRate = getFeeRate();
 
   let prices = { [from]: buyBP, [to]: sellBP };
   document.querySelectorAll('[id^="rec_p_"]').forEach(i => {
-    prices[i.id.replace('rec_p_', '')] = parseUk(i.value);
+    prices[i.id.replace('rec_p_', '')] = parseMan(i.value);
   });
 
   let mats = {};
   if(to - from > 1) {
     for(let g=from; g<to; g++) {
-      mats[g] = parseUk(document.getElementById('m_cost_'+g)?.value || "0");
+      mats[g] = parseMan(document.getElementById('m_cost_'+g)?.value || "0");
     }
   } else {
-    mats[from] = parseUk(document.getElementById('matCost').value);
+    mats[from] = parseMan(document.getElementById('matCost').value);
   }
 
   let E = {}; E[to] = 0;
@@ -310,20 +300,20 @@ function runSimulation() {
   const from = parseInt(document.getElementById('fromGrade').value);
   const to = parseInt(document.getElementById('toGrade').value);
   const feeRate = getFeeRate();
-  const p_from = parseUk(document.getElementById('buyPrice').value);
-  
+  const p_from = parseMan(document.getElementById('buyPrice').value);
+
   let prices = {};
-  document.querySelectorAll('[id^="rec_p_"]').forEach(i => prices[i.id.replace('rec_p_', '')] = parseUk(i.value));
+  document.querySelectorAll('[id^="rec_p_"]').forEach(i => prices[i.id.replace('rec_p_', '')] = parseMan(i.value));
 
   let mats = {};
   if(to - from > 1) {
-    for(let g=from; g<to; g++) mats[g] = parseUk(document.getElementById('m_cost_'+g)?.value || "0");
+    for(let g=from; g<to; g++) mats[g] = parseMan(document.getElementById('m_cost_'+g)?.value || "0");
   } else {
-    mats[from] = parseUk(document.getElementById('matCost').value);
+    mats[from] = parseMan(document.getElementById('matCost').value);
   }
 
   let results = [];
-  let sellDirectlyCount = 0; 
+  let sellDirectlyCount = 0;
 
   for(let i=0; i<10000; i++) {
     let current = from, cost = 0;
@@ -335,7 +325,7 @@ function runSimulation() {
         let recs = RECOVERY_MAP[current];
         let r = Math.random(), acc = 0, nextG = 1;
         for(let g in recs) { acc += recs[g]; if(r <= acc) { nextG = parseInt(g); break; } }
-        
+
         let p_rg = prices[nextG] || 0;
         if(nextG >= from) {
           let keep = optimalE[nextG];
@@ -352,7 +342,7 @@ function runSimulation() {
 
   results.sort((a,b)=>a-b);
   const avg = results.reduce((a,b)=>a+b,0)/10000;
-  
+
   const decisionText = document.getElementById('ai-decision-text');
   if(sellDirectlyCount > 5000) {
     decisionText.innerText = `💡 분석 결과: 현재 시세에서는 실패 시 카드를 "이적시장에 처분 후 재구매"하는 것이 기댓값상 이득입니다.`;
@@ -378,7 +368,7 @@ function resetAndCalc() {
     document.getElementById('multiMatArea').style.display = 'block';
     let h = '';
     for(let g=from; g<to; g++) {
-      h += `<div class="input-group"><label>+${g}→${g+1} 재료비</label><div class="input-wrapper"><input type="text" id="m_cost_${g}" value="100" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div></div>`;
+      h += `<div class="input-group"><label>+${g}→${g+1} 재료비</label><div class="input-wrapper"><input type="text" id="m_cost_${g}" value="1000000" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div></div>`;
     }
     document.getElementById('multiMatGrid').innerHTML = h;
   } else {
@@ -391,8 +381,8 @@ function resetAndCalc() {
   if(recGrades.size > 0) {
     document.getElementById('recoveryArea').style.display = 'block';
     let rh = '';
-    Array.from(recGrades).sort().forEach(g => {
-      rh += `<div class="input-group"><label>+${g}강 하락시 시세</label><div class="input-wrapper"><input type="text" id="rec_p_${g}" value="${g*100}" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div></div>`;
+    Array.from(recGrades).sort((a,b)=>a-b).forEach(g => {
+      rh += `<div class="input-group"><label>+${g}강 하락시 시세</label><div class="input-wrapper"><input type="text" id="rec_p_${g}" value="${g*1000000}" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div></div>`;
     });
     document.getElementById('recoveryGrid').innerHTML = rh;
   }
