@@ -125,19 +125,19 @@
     </div>
 
     <div class="section">
-      <div class="section-title">카드 시세 (단위: 억 BP)</div>
+      <div class="section-title">카드 시세 (단위: 만 BP)</div>
       <div class="input-grid">
         <div class="input-group">
           <label id="buyLabel">+5강 구매가</label>
-          <div class="input-wrapper"><input type="text" id="buyPrice" value="500" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div>
+          <div class="input-wrapper"><input type="text" id="buyPrice" value="500" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
         </div>
         <div class="input-group" id="singleMatGroup">
           <label id="matLabel">재료비</label>
-          <div class="input-wrapper"><input type="text" id="matCost" value="50" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div>
+          <div class="input-wrapper"><input type="text" id="matCost" value="50" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
         </div>
         <div class="input-group">
           <label id="sellLabel">+6강 시세</label>
-          <div class="input-wrapper"><input type="text" id="sellPrice" value="3,000" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div>
+          <div class="input-wrapper"><input type="text" id="sellPrice" value="3,000" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div>
         </div>
       </div>
       <div id="multiMatArea" style="display:none; margin-top:1.5rem; border-top:1px dashed #eee; padding-top:1.5rem;">
@@ -378,7 +378,7 @@ function resetAndCalc() {
     document.getElementById('multiMatArea').style.display = 'block';
     let h = '';
     for(let g=from; g<to; g++) {
-      h += `<div class="input-group"><label>+${g}→${g+1} 재료비</label><div class="input-wrapper"><input type="text" id="m_cost_${g}" value="100" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div></div>`;
+      h += `<div class="input-group"><label>+${g}→${g+1} 재료비</label><div class="input-wrapper"><input type="text" id="m_cost_${g}" value="100" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div></div>`;
     }
     document.getElementById('multiMatGrid').innerHTML = h;
   } else {
@@ -392,7 +392,7 @@ function resetAndCalc() {
     document.getElementById('recoveryArea').style.display = 'block';
     let rh = '';
     Array.from(recGrades).sort().forEach(g => {
-      rh += `<div class="input-group"><label>+${g}강 하락시 시세</label><div class="input-wrapper"><input type="text" id="rec_p_${g}" value="${g*100}" oninput="formatAndCalc(this)"><span class="unit-suffix">억</span></div></div>`;
+      rh += `<div class="input-group"><label>+${g}강 하락시 시세</label><div class="input-wrapper"><input type="text" id="rec_p_${g}" value="${g*100}" oninput="formatAndCalc(this)"><span class="unit-suffix">만</span></div></div>`;
     });
     document.getElementById('recoveryGrid').innerHTML = rh;
   }
